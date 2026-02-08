@@ -4,49 +4,36 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.Icon
-import androidx.compose.material3.Scaffold
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
+import androidx.compose.material.icons.filled.ExitToApp
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.todolist.data.TodoDatabaseProvider
 import com.example.todolist.data.TodoRepositoryImpl
 import com.example.todolist.domain.Todo
-import com.example.todolist.domain.todo1
-import com.example.todolist.domain.todo2
-import com.example.todolist.domain.todo3
 import com.example.todolist.navigation.AddEditRoute
 import com.example.todolist.ui.UiEvent
 import com.example.todolist.ui.components.TodoItem
-import com.example.todolist.ui.feature.addedit.AddEditViewModel
-import com.example.todolist.ui.theme.TodoListTheme
 
-
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ListScreen(
-    navigateToAddEditScreen: (id: Long?) -> Unit,
+    navigateToAddEditScreen: (id: String?) -> Unit,
+    onLogout: () -> Unit
 ) {
-    val context = LocalContext.current.applicationContext
-    val database = TodoDatabaseProvider.provide(context)
-    val repository = TodoRepositoryImpl(
-        dao = database.todoDao
-    )
-    val viewModel = viewModel<ListViewModel>{
+    val repository = TodoRepositoryImpl()
+    val viewModel = viewModel<ListViewModel> {
         ListViewModel(repository = repository)
     }
 
     val todos by viewModel.todos.collectAsState()
+    val snackbarHostState = remember { SnackbarHostState() }
 
     LaunchedEffect(Unit) {
         viewModel.uiEvent.collect { uiEvent ->
@@ -58,55 +45,52 @@ fun ListScreen(
                         }
                     }
                 }
-                is UiEvent.NavigateBack -> {
-
-                }
                 is UiEvent.ShowSnackbar -> {
-
+                    snackbarHostState.showSnackbar(message = uiEvent.message)
                 }
+                else -> Unit
             }
         }
     }
 
-    ListContent(
-        todos = todos,
-        onEvent = viewModel::onEvent
-    )
-}
-
-@Composable
-fun ListContent(
-    todos: List<Todo>,
-    onEvent: (ListEvent) -> Unit,
-
-    ){
     Scaffold(
+        snackbarHost = { SnackbarHost(snackbarHostState) },
+        topBar = {
+            CenterAlignedTopAppBar(
+                title = { Text("My Tasks") },
+                actions = {
+                    IconButton(onClick = onLogout) {
+                        Icon(Icons.Default.ExitToApp, contentDescription = "Logout")
+                    }
+                }
+            )
+        },
         floatingActionButton = {
             FloatingActionButton(onClick = {
-                onEvent(ListEvent.AddEdit(null))
+                viewModel.onEvent(ListEvent.AddEdit(null))
             }) {
                 Icon(Icons.Default.Add, contentDescription = "Add")
             }
         }
-    ) {paddingValues ->
+    ) { paddingValues ->
         LazyColumn (
             modifier = Modifier
-                .consumeWindowInsets(paddingValues),
+                .consumeWindowInsets(paddingValues)
+                .padding(paddingValues),
             contentPadding = PaddingValues(16.dp)
         ){
-            itemsIndexed(todos){index, todo ->
+            itemsIndexed(todos){ index, todo ->
                 TodoItem(
                     todo = todo,
                     onCompletedChange = {
-                        onEvent(ListEvent.CompleteChanged(todo.id,it))
+                        viewModel.onEvent(ListEvent.CompleteChanged(todo.id, it))
                     },
                     onItemClick = {
-                        onEvent(ListEvent.AddEdit(todo.id))
+                        viewModel.onEvent(ListEvent.AddEdit(todo.id))
                     },
                     onDeleteClick = {
-                        onEvent(ListEvent.Delete(todo.id))
+                        viewModel.onEvent(ListEvent.Delete(todo.id))
                     },
-
                 )
 
                 if(index < todos.lastIndex){
@@ -114,20 +98,5 @@ fun ListContent(
                 }
             }
         }
-    }
-}
-
-@Preview
-@Composable
-private fun ListContentPreview() {
-    TodoListTheme {
-        ListContent(
-            todos = listOf(
-                todo1,
-                todo2,
-                todo3,
-            ),
-            onEvent = {},
-        )
     }
 }

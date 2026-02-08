@@ -1,30 +1,19 @@
 package com.example.todolist.domain
 
+import com.google.firebase.firestore.PropertyName
+
 data class Todo(
-    val id: Long,
-    val title: String,
-    val description: String?,
-    val isCompleted: Boolean,
-)
+    // Default values ensure a no-args constructor exists for Firestore
+    var id: String = "",
 
-//fake objects
-val todo1 = Todo(
-    id = 1,
-    title = "Todo 1",
-    description = "Description for Todo 1",
-    isCompleted = false,
-)
+    var title: String = "",
 
-val todo2 = Todo(
-    id = 2,
-    title = "Todo 2",
-    description = "Description for Todo 2",
-    isCompleted = true,
-)
+    var description: String? = null,
 
-val todo3 = Todo(
-    id = 3,
-    title = "Todo 3",
-    description = "Description for Todo 3",
-    isCompleted = false,
+    // Mapping both getter and setter to "completed" to prevent field duplication
+    @get:PropertyName("completed")
+    @set:PropertyName("completed")
+    var isCompleted: Boolean = false,
+
+    var userId: String = ""
 )

@@ -1,6 +1,5 @@
 package com.example.todolist.ui.components
 
-import android.renderscript.Allocation
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -22,9 +21,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.todolist.domain.Todo
-import com.example.todolist.domain.todo1
-import com.example.todolist.domain.todo2
-import com.example.todolist.ui.theme.TodoListTheme
 
 @Composable
 fun TodoItem(
@@ -45,30 +41,36 @@ fun TodoItem(
         )
     ) {
         Row(
-            modifier = Modifier
-                .padding(16.dp),
+            modifier = Modifier.padding(16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
+            /** Gemini - início
+             * Prompt: Handle checkbox state toggle.
+             * The 'checked' property comes from the current Todo state.
+             * The 'onCheckedChange' calls the lambda with the NEW boolean value.
+             */
             Checkbox(
                 checked = todo.isCompleted,
-                onCheckedChange = onCompletedChange,
+                onCheckedChange = { newValue ->
+                    onCompletedChange(newValue)
+                }
             )
+            /** Gemini - final */
 
             Spacer(modifier = Modifier.width(8.dp))
 
             Column(
-                modifier = Modifier
-                    .weight(1f),
+                modifier = Modifier.weight(1f),
             ) {
-                Text(text=todo.title,
+                Text(
+                    text = todo.title,
                     style = MaterialTheme.typography.titleLarge
-                    )
+                )
 
-                todo.description?.let {
+                todo.description?.let { desc ->
                     Spacer(modifier = Modifier.height(8.dp))
-
                     Text(
-                        text = todo.description,
+                        text = desc,
                         style = MaterialTheme.typography.bodyLarge
                     )
                 }
@@ -76,9 +78,7 @@ fun TodoItem(
 
             Spacer(modifier = Modifier.width(8.dp))
 
-            IconButton(
-                onClick = onDeleteClick
-            ) {
+            IconButton(onClick = onDeleteClick) {
                 Icon(
                     imageVector = Icons.Default.Delete,
                     contentDescription = "Delete"
@@ -88,25 +88,19 @@ fun TodoItem(
     }
 }
 
-@Preview
+@Preview(showBackground = true)
 @Composable
 private fun TodoItemPreview() {
-    TodoListTheme {
+    val dummyTodo = Todo(
+        id = "preview_id",
+        title = "Fix Checkbox Bug",
+        description = "Ensure real-time updates work",
+        isCompleted = false,
+        userId = "preview_user"
+    )
+    MaterialTheme {
         TodoItem(
-            todo = todo1,
-            onCompletedChange = {},
-            onItemClick = {},
-            onDeleteClick = {},
-        )
-    }
-}
-
-@Preview
-@Composable
-private fun TodoItemCompletedPreview() {
-    TodoListTheme {
-        TodoItem(
-            todo = todo2,
+            todo = dummyTodo,
             onCompletedChange = {},
             onItemClick = {},
             onDeleteClick = {},

@@ -1,17 +1,19 @@
+// app/build.gradle.kts
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
     alias(libs.plugins.hilt.android)
-    kotlin("plugin.serialization") version libs.versions.kotlin
+
+    // APPLY THEM HERE (No 'apply = false'):
+    alias(libs.plugins.kotlin.serialization)
+    alias(libs.plugins.google.services)
 }
 
 android {
     namespace = "com.example.todolist"
-    compileSdk {
-        version = release(36)
-    }
+    compileSdk = 36 // Ensure this matches your AGP/Compose version requirements
 
     defaultConfig {
         applicationId = "com.example.todolist"
@@ -53,17 +55,14 @@ dependencies {
     implementation(libs.androidx.compose.ui.graphics)
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.compose.material3)
-    implementation("androidx.compose.material:material-icons-extended:1.6.0")
 
     // Room
     implementation(libs.androidx.room.runtime)
-    ksp(libs.androidx.room.compiler)
     implementation(libs.androidx.room.ktx)
+    ksp(libs.androidx.room.compiler)
 
-    // Navigation
+    // Navigation & Lifecycle
     implementation(libs.androidx.navigation.compose)
-
-    // Lifecycle
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)
 
@@ -71,16 +70,23 @@ dependencies {
     implementation(libs.hilt.android)
     ksp(libs.hilt.android.compiler)
 
-    //kotlinx serialization
+    // Kotlinx Serialization
     implementation(libs.kotlinx.serialization.json)
 
-
+    // --- Firebase Dependencies ---
+    // 1. BoM enforces versions
+    implementation(platform(libs.firebase.bom))
+    // 2. Auth & Firestore (No version needed)
+    implementation(libs.firebase.auth)
+    implementation(libs.firebase.firestore)
+    implementation(libs.firebase.analytics)
+    implementation(libs.androidx.compose.material.icons.extended)
     testImplementation(libs.junit)
-
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     debugImplementation(libs.androidx.compose.ui.tooling)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
+
 }
